@@ -17,6 +17,7 @@ import {
   addTrigger,
   deleteTrigger,
   saveTheme,
+  saveLanguage,
 } from "./storage.js";
 
 import {
@@ -32,6 +33,8 @@ import {
   getProjection,
   getZeroStreak,
 } from "./stats.js";
+
+import { t, setLanguage, getLanguage } from "./i18n.js";
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
@@ -53,11 +56,6 @@ export function setUpdateCallback(cb) {
 // ── Init ──────────────────────────────────────────────────────────────────────
 
 /**
- * Bootstraps the entire UI: loads data, builds the shell, renders all panels,
- * starts the cross-tab storage sync, and checks the export reminder.
- * @returns {Promise<void>}
- */
-/**
  * Applies a colour theme by setting data-theme on <html>.
  * "pink" removes the attribute (default CSS), any other value sets it.
  * @param {string} theme
@@ -70,6 +68,11 @@ function applyTheme(theme) {
   }
 }
 
+/**
+ * Bootstraps the entire UI: loads data, builds the shell, renders all panels,
+ * starts the cross-tab storage sync, and checks the export reminder.
+ * @returns {Promise<void>}
+ */
 export async function initUI() {
   try {
     appData = await loadData();
@@ -78,6 +81,7 @@ export async function initUI() {
     return;
   }
 
+  setLanguage(appData.settings.language || "en");
   applyTheme(appData.settings.theme || "pink");
   buildShell();
   renderAll();
@@ -112,21 +116,21 @@ function buildShell() {
     <header class="app-header">
       <h1 class="app-title">TereaTracker</h1>
       <div id="update-banner" class="update-banner hidden" role="alert">
-        Update available
-        <button id="update-btn" class="btn btn-sm btn-outline">Reload</button>
+        ${t("update_available")}
+        <button id="update-btn" class="btn btn-sm btn-outline">${t("update_reload")}</button>
       </div>
     </header>
 
     <div id="export-reminder" class="export-reminder hidden" role="status">
-      <span>No export in 30+ days — consider backing up your data.</span>
-      <button class="btn btn-sm btn-ghost" id="dismiss-reminder">Dismiss</button>
+      <span>${t("export_reminder")}</span>
+      <button class="btn btn-sm btn-ghost" id="dismiss-reminder">${t("export_reminder_dismiss")}</button>
     </div>
 
     <nav class="tab-bar" role="tablist" aria-label="Main sections">
-      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="home" aria-controls="panel-home">Home</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="history" aria-controls="panel-history">History</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="journal" aria-controls="panel-journal">Journal</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="settings" aria-controls="panel-settings">Settings</button>
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="home" aria-controls="panel-home">${t("tab_home")}</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="history" aria-controls="panel-history">${t("tab_history")}</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="journal" aria-controls="panel-journal">${t("tab_journal")}</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="settings" aria-controls="panel-settings">${t("tab_settings")}</button>
     </nav>
 
     <main class="tab-panels">
@@ -234,9 +238,9 @@ function showGlobalError(msg) {
   const app = document.getElementById("app");
   app.innerHTML = `
     <div class="global-error" role="alert">
-      <h2>Data Error</h2>
+      <h2>${t("error_title")}</h2>
       <p>${escHtml(msg)}</p>
-      <p>Your saved data has not been changed. Please export a backup before proceeding.</p>
+      <p>${t("error_body")}</p>
     </div>
   `;
 }
@@ -280,42 +284,46 @@ function renderEntry() {
   const existing = appData.days[defaultDate];
   const streak = getZeroStreak(appData.days);
 
+  const streakDaysStr = streak === 1
+    ? t("streak_days_one")
+    : t("streak_days_other", { count: streak });
+
   container.innerHTML = `
     <div class="entry-card card">
-      <h2 class="section-title">How many today?</h2>
+      <h2 class="section-title">${t("entry_title")}</h2>
 
       <div class="form-group">
-        <label for="entry-date" class="form-label">Date</label>
+        <label for="entry-date" class="form-label">${t("entry_date_label")}</label>
         <input type="date" id="entry-date" class="form-input"
           value="${defaultDate}"
           max="${today}"
           aria-describedby="entry-date-hint" />
-        <span id="entry-date-hint" class="form-hint">No future dates allowed</span>
+        <span id="entry-date-hint" class="form-hint">${t("entry_date_hint")}</span>
       </div>
 
       <div class="count-row">
-        <button class="btn btn-round btn-secondary" id="count-dec" aria-label="Decrease count">−</button>
+        <button class="btn btn-round btn-secondary" id="count-dec" aria-label="${t("entry_dec_aria")}">−</button>
         <div class="count-input-wrap">
-          <label for="entry-count" class="sr-only">Number of tereas</label>
+          <label for="entry-count" class="sr-only">${t("entry_count_aria")}</label>
           <input type="number" id="entry-count" class="count-input"
             min="0" max="200" step="1"
             value="${existing ? existing.count : 0}"
-            aria-label="Number of tereas smoked" />
+            aria-label="${t("entry_count_aria")}" />
         </div>
-        <button class="btn btn-round btn-secondary" id="count-inc" aria-label="Increase count">+</button>
+        <button class="btn btn-round btn-secondary" id="count-inc" aria-label="${t("entry_inc_aria")}">+</button>
       </div>
 
       <div id="entry-existing-note" class="existing-note ${existing ? "" : "hidden"}">
-        Already saved: <strong>${existing ? existing.count : 0}</strong> for this date. Saving will replace it.
+        ${t("entry_existing_note", { count: existing ? existing.count : 0 })}
       </div>
 
-      <button class="btn btn-primary btn-full" id="save-btn">Save</button>
+      <button class="btn btn-primary btn-full" id="save-btn">${t("entry_save")}</button>
       <div id="entry-error" class="form-error hidden" role="alert"></div>
     </div>
 
     <div class="streak-banner" aria-label="Zero-terea streak">
       <span class="streak-count">${streak} 🔥</span>
-      <span class="streak-label">day${streak !== 1 ? "s" : ""} with no tereas</span>
+      <span class="streak-label">${streakDaysStr} ${t("streak_label")}</span>
     </div>
   `;
 
@@ -332,7 +340,7 @@ function renderEntry() {
     const ex = appData.days[dateVal];
     if (ex) {
       existingNote.classList.remove("hidden");
-      existingNote.innerHTML = `Already saved: <strong>${ex.count}</strong> for this date. Saving will replace it.`;
+      existingNote.innerHTML = t("entry_existing_note", { count: ex.count });
       countInput.value = ex.count;
     } else {
       existingNote.classList.add("hidden");
@@ -365,30 +373,30 @@ function renderEntry() {
 
     const dateVal = dateInput.value;
     if (!dateVal || dateVal > todayStr()) {
-      showEntryError("Date cannot be in the future.");
+      showEntryError(t("entry_error_future"));
       return;
     }
 
     const rawCount = countInput.value.trim();
     const count = parseInt(rawCount, 10);
     if (isNaN(count) || !Number.isInteger(count) || count < 0 || count > 200) {
-      showEntryError("Please enter a whole number between 0 and 200.");
+      showEntryError(t("entry_error_count"));
       return;
     }
 
     saveBtn.disabled = true;
-    saveBtn.textContent = "Saving…";
+    saveBtn.textContent = t("entry_saving");
 
     try {
       await saveDay(dateVal, count);
       appData = await loadData();
-      showToast("Saved!", "success");
+      showToast(t("entry_saved"), "success");
       renderAll();
       checkExportReminder();
     } catch (err) {
       showEntryError(err.message);
       saveBtn.disabled = false;
-      saveBtn.textContent = "Save";
+      saveBtn.textContent = t("entry_save");
     }
   });
 
@@ -396,7 +404,7 @@ function renderEntry() {
     entryError.textContent = msg;
     entryError.classList.remove("hidden");
     saveBtn.disabled = false;
-    saveBtn.textContent = "Save";
+    saveBtn.textContent = t("entry_save");
   }
 }
 
@@ -417,23 +425,26 @@ function renderHistory() {
   let html = `<div class="history-wrap">`;
 
   if (sortedKeys.length === 0) {
-    html += `<p class="empty-state">No entries yet. Log your first day above.</p>`;
+    html += `<p class="empty-state">${t("history_empty")}</p>`;
   } else {
     // Missing days callout
     if (missing.length > 0) {
+      const missingLabel = missing.length === 1
+        ? t("history_missing_one")
+        : t("history_missing_other", { count: missing.length });
       html += `
         <div class="missing-callout card" role="note">
-          <strong>${missing.length} day${missing.length !== 1 ? "s" : ""} without an entry</strong>
-          since your first log.
+          <strong>${missingLabel}</strong>
+          ${t("history_missing_since")}
           <details class="missing-details">
-            <summary>Show missing dates</summary>
+            <summary>${t("history_show_missing")}</summary>
             <ul class="missing-list">
               ${missing
                 .slice()
                 .reverse()
                 .map(
                   (d) =>
-                    `<li>${formatDate(d)} <button class="btn btn-sm btn-ghost fill-day-btn" data-date="${d}">Log this day</button></li>`
+                    `<li>${formatDate(d)} <button class="btn btn-sm btn-ghost fill-day-btn" data-date="${d}">${t("history_log_this_day")}</button></li>`
                 )
                 .join("")}
             </ul>
@@ -446,16 +457,19 @@ function renderHistory() {
     for (const key of sortedKeys) {
       const entry = days[key];
       const moneyEuros = (entry.count * entry.packPriceCents) / entry.packSize / 100;
+      const tereaLabel = entry.count === 1
+        ? t("history_terea_one", { count: entry.count })
+        : t("history_terea_other", { count: entry.count });
       html += `
         <li class="history-item card" data-date="${key}">
           <div class="history-item-info">
             <span class="history-date">${formatDate(key)}</span>
-            <span class="history-count">${entry.count} terea${entry.count !== 1 ? "s" : ""}</span>
+            <span class="history-count">${tereaLabel}</span>
             <span class="history-money">${formatMoney(moneyEuros)}</span>
           </div>
           <div class="history-item-actions">
-            <button class="btn btn-sm btn-secondary edit-day-btn" data-date="${key}" aria-label="Edit ${formatDate(key)}">Edit</button>
-            <button class="btn btn-sm btn-danger delete-day-btn" data-date="${key}" aria-label="Delete ${formatDate(key)}">Delete</button>
+            <button class="btn btn-sm btn-secondary edit-day-btn" data-date="${key}" aria-label="${t("history_edit")} ${formatDate(key)}">${t("history_edit")}</button>
+            <button class="btn btn-sm btn-danger delete-day-btn" data-date="${key}" aria-label="${t("history_delete")} ${formatDate(key)}">${t("history_delete")}</button>
           </div>
         </li>
       `;
@@ -498,15 +512,15 @@ function renderHistory() {
   container.querySelectorAll(".delete-day-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const dateStr = btn.dataset.date;
-      const confirmed = confirm(`Delete entry for ${formatDate(dateStr)}?`);
+      const confirmed = confirm(t("history_delete_confirm", { date: formatDate(dateStr) }));
       if (!confirmed) return;
       try {
         await deleteDay(dateStr);
         appData = await loadData();
-        showToast("Entry deleted.", "info");
+        showToast(t("history_deleted"), "info");
         renderAll();
       } catch (err) {
-        showToast("Error: " + err.message, "error");
+        showToast(t("error_prefix", { message: err.message }), "error");
       }
     });
   });
@@ -539,29 +553,29 @@ function renderAnalytics() {
   // All-time summary
   html += `
     <section class="card stat-card" aria-label="All-time statistics">
-      <h2 class="section-title">All Time</h2>
+      <h2 class="section-title">${t("stats_alltime_title")}</h2>
       <div class="stat-grid">
         <div class="stat-item">
           <span class="stat-value">${allTime.totalCount}</span>
-          <span class="stat-label">Total tereas</span>
+          <span class="stat-label">${t("stats_total_tereas")}</span>
         </div>
         <div class="stat-item">
           <span class="stat-value">${formatMoney(allTime.totalMoneyEuros)}</span>
-          <span class="stat-label">Total spent</span>
+          <span class="stat-label">${t("stats_total_spent")}</span>
         </div>
         <div class="stat-item">
           <span class="stat-value">${allTime.loggedDays}</span>
-          <span class="stat-label">Days logged</span>
+          <span class="stat-label">${t("stats_days_logged")}</span>
         </div>
         <div class="stat-item">
           <span class="stat-value">${allTime.missingDays}</span>
-          <span class="stat-label">Days missing</span>
+          <span class="stat-label">${t("stats_days_missing")}</span>
         </div>
         ${
           allTime.averagePerLoggedDay !== null
             ? `<div class="stat-item">
               <span class="stat-value">${allTime.averagePerLoggedDay.toFixed(1)}</span>
-              <span class="stat-label">Avg per logged day</span>
+              <span class="stat-label">${t("stats_avg_per_day")}</span>
             </div>`
             : ""
         }
@@ -569,7 +583,7 @@ function renderAnalytics() {
           allTime.highestDay
             ? `<div class="stat-item">
               <span class="stat-value">${allTime.highestDay.count}</span>
-              <span class="stat-label">Highest (${formatDate(allTime.highestDay.date)})</span>
+              <span class="stat-label">${t("stats_highest", { date: formatDate(allTime.highestDay.date) })}</span>
             </div>`
             : ""
         }
@@ -577,7 +591,7 @@ function renderAnalytics() {
           allTime.lowestDay && allTime.loggedDays > 1
             ? `<div class="stat-item">
               <span class="stat-value">${allTime.lowestDay.count}</span>
-              <span class="stat-label">Lowest (${formatDate(allTime.lowestDay.date)})</span>
+              <span class="stat-label">${t("stats_lowest", { date: formatDate(allTime.lowestDay.date) })}</span>
             </div>`
             : ""
         }
@@ -588,11 +602,11 @@ function renderAnalytics() {
   // Period stats
   html += `
     <section class="card stat-card" aria-label="Period statistics">
-      <h2 class="section-title">Periods</h2>
+      <h2 class="section-title">${t("stats_periods_title")}</h2>
       <div class="period-grid">
-        ${renderPeriodCard("This Week", weekStats)}
-        ${renderPeriodCard("This Month", monthStats)}
-        ${renderPeriodCard("This Year", yearStats)}
+        ${renderPeriodCard(t("stats_this_week"), weekStats)}
+        ${renderPeriodCard(t("stats_this_month"), monthStats)}
+        ${renderPeriodCard(t("stats_this_year"), yearStats)}
       </div>
     </section>
   `;
@@ -600,20 +614,20 @@ function renderAnalytics() {
   // Comparison
   html += `
     <section class="card stat-card" aria-label="Last 7 days vs prior 7 days">
-      <h2 class="section-title">Last 7 vs Prior 7 Days</h2>
+      <h2 class="section-title">${t("stats_comparison_title")}</h2>
       <div class="comparison-grid">
         <div class="comparison-col">
-          <span class="comparison-label">Last 7 days</span>
-          <span class="comparison-value">${comparison.last7Count} tereas</span>
-          <span class="comparison-avg">${comparison.last7Avg !== null ? comparison.last7Avg.toFixed(1) + " avg/day" : "No data"}</span>
-          <span class="comparison-logged">${comparison.last7Logged} days logged</span>
+          <span class="comparison-label">${t("stats_last7")}</span>
+          <span class="comparison-value">${comparison.last7Count} ${t("stats_tereas_sub")}</span>
+          <span class="comparison-avg">${comparison.last7Avg !== null ? t("stats_avg_day", { avg: comparison.last7Avg.toFixed(1) }) : t("stats_no_data")}</span>
+          <span class="comparison-logged">${t("stats_comparison_logged", { count: comparison.last7Logged })}</span>
         </div>
-        <div class="comparison-sep" aria-hidden="true">vs</div>
+        <div class="comparison-sep" aria-hidden="true">${t("stats_vs")}</div>
         <div class="comparison-col">
-          <span class="comparison-label">Prior 7 days</span>
-          <span class="comparison-value">${comparison.prior7Count} tereas</span>
-          <span class="comparison-avg">${comparison.prior7Avg !== null ? comparison.prior7Avg.toFixed(1) + " avg/day" : "No data"}</span>
-          <span class="comparison-logged">${comparison.prior7Logged} days logged</span>
+          <span class="comparison-label">${t("stats_prior7")}</span>
+          <span class="comparison-value">${comparison.prior7Count} ${t("stats_tereas_sub")}</span>
+          <span class="comparison-avg">${comparison.prior7Avg !== null ? t("stats_avg_day", { avg: comparison.prior7Avg.toFixed(1) }) : t("stats_no_data")}</span>
+          <span class="comparison-logged">${t("stats_comparison_logged", { count: comparison.prior7Logged })}</span>
         </div>
       </div>
       ${renderComparisonDelta(comparison)}
@@ -623,11 +637,11 @@ function renderAnalytics() {
   // Chart
   html += `
     <section class="card stat-card" aria-label="Bar chart">
-      <h2 class="section-title">Chart</h2>
+      <h2 class="section-title">${t("stats_chart_title")}</h2>
       <div class="chart-range-btns" role="group" aria-label="Chart range">
-        <button class="btn btn-sm ${chartRange === "7d" ? "btn-primary" : "btn-secondary"}" data-range="7d">7 Days</button>
-        <button class="btn btn-sm ${chartRange === "30d" ? "btn-primary" : "btn-secondary"}" data-range="30d">30 Days</button>
-        <button class="btn btn-sm ${chartRange === "12mo" ? "btn-primary" : "btn-secondary"}" data-range="12mo">12 Months</button>
+        <button class="btn btn-sm ${chartRange === "7d" ? "btn-primary" : "btn-secondary"}" data-range="7d">${t("stats_chart_7d")}</button>
+        <button class="btn btn-sm ${chartRange === "30d" ? "btn-primary" : "btn-secondary"}" data-range="30d">${t("stats_chart_30d")}</button>
+        <button class="btn btn-sm ${chartRange === "12mo" ? "btn-primary" : "btn-secondary"}" data-range="12mo">${t("stats_chart_12mo")}</button>
       </div>
       <div id="chart-container" class="chart-container">
         ${renderBarChart(chartData, chartRange)}
@@ -660,7 +674,7 @@ function renderAnalytics() {
 
 /**
  * Returns the HTML string for a single period summary card.
- * @param {string} label - Display title (e.g. "This Week")
+ * @param {string} label - Display title (already translated)
  * @param {{count: number, moneyEuros: number, loggedDays: number}} stats
  * @returns {string}
  */
@@ -669,9 +683,9 @@ function renderPeriodCard(label, stats) {
     <div class="period-card">
       <span class="period-label">${label}</span>
       <span class="period-value">${stats.count}</span>
-      <span class="period-sub">tereas</span>
+      <span class="period-sub">${t("stats_tereas_sub")}</span>
       <span class="period-money">${formatMoney(stats.moneyEuros)}</span>
-      <span class="period-logged">${stats.loggedDays} days logged</span>
+      <span class="period-logged">${t("stats_days_logged_sub", { count: stats.loggedDays })}</span>
     </div>
   `;
 }
@@ -687,12 +701,13 @@ function renderComparisonDelta(cmp) {
   if (cmp.last7Avg === null || cmp.prior7Avg === null) return "";
   const diff = cmp.last7Avg - cmp.prior7Avg;
   if (Math.abs(diff) < 0.05) {
-    return `<p class="comparison-delta neutral">About the same as the prior period.</p>`;
+    return `<p class="comparison-delta neutral">${t("stats_delta_neutral")}</p>`;
   }
   const pct = Math.abs((diff / cmp.prior7Avg) * 100).toFixed(0);
   const dir = diff > 0 ? "up" : "down";
   const sign = diff > 0 ? "+" : "−";
-  return `<p class="comparison-delta ${dir}">${sign}${Math.abs(diff).toFixed(1)}/day compared to prior period (${sign}${pct}%).</p>`;
+  const key = diff > 0 ? "stats_delta_up" : "stats_delta_down";
+  return `<p class="comparison-delta ${dir}">${t(key, { sign, diff: Math.abs(diff).toFixed(1), pct })}</p>`;
 }
 
 // ── Projections ───────────────────────────────────────────────────────────────
@@ -708,21 +723,25 @@ function renderComparisonDelta(cmp) {
 function renderProjections(proj, settings) {
   const toggleHtml = `
     <div class="proj-toggle" role="group" aria-label="Projection basis">
-      <button class="proj-toggle-btn ${projectionMode === "30d" ? "active" : ""}" data-proj-mode="30d">Last 30 days</button>
-      <button class="proj-toggle-btn ${projectionMode === "alltime" ? "active" : ""}" data-proj-mode="alltime">All time</button>
+      <button class="proj-toggle-btn ${projectionMode === "30d" ? "active" : ""}" data-proj-mode="30d">${t("proj_toggle_30d")}</button>
+      <button class="proj-toggle-btn ${projectionMode === "alltime" ? "active" : ""}" data-proj-mode="alltime">${t("proj_toggle_alltime")}</button>
     </div>
   `;
 
   if (!proj.eligible) {
+    let noteText;
+    if (projectionMode === "30d") {
+      noteText = proj.neededMore === 1
+        ? t("proj_need_more_one", { logged: proj.loggedInWindow })
+        : t("proj_need_more_other", { count: proj.neededMore, logged: proj.loggedInWindow });
+    } else {
+      noteText = t("proj_no_data");
+    }
     return `
       <section class="card stat-card" aria-label="Projections">
-        <h2 class="section-title">If Things Keep Going</h2>
+        <h2 class="section-title">${t("proj_title")}</h2>
         ${toggleHtml}
-        <p class="projection-note">
-          ${projectionMode === "30d"
-            ? `Need ${proj.neededMore} more logged day${proj.neededMore !== 1 ? "s" : ""} in the last 30 days to show projections. Currently ${proj.loggedInWindow} of 7 required.`
-            : `No data logged yet.`}
-        </p>
+        <p class="projection-note">${noteText}</p>
       </section>
     `;
   }
@@ -739,31 +758,31 @@ function renderProjections(proj, settings) {
     `;
   }
 
-  const basisNote = projectionMode === "30d"
-    ? `${proj.avgPerDay.toFixed(1)} tereas/day average over last 30 days`
-    : `${proj.avgPerDay.toFixed(1)} tereas/day average over all logged days`;
+  const basis = projectionMode === "30d"
+    ? t("proj_basis_30d", { avg: proj.avgPerDay.toFixed(1) })
+    : t("proj_basis_alltime", { avg: proj.avgPerDay.toFixed(1) });
 
   return `
     <section class="card stat-card" aria-label="Projections">
-      <h2 class="section-title">If Things Keep Going</h2>
+      <h2 class="section-title">${t("proj_title")}</h2>
       ${toggleHtml}
-      <p class="projection-note">Estimates based on ${basisNote}. These are estimates only.</p>
+      <p class="projection-note">${t("proj_estimate_note", { basis })}</p>
       <div class="table-wrap">
         <table class="proj-table" aria-label="Projections table">
           <thead>
             <tr>
-              <th scope="col">Period</th>
-              <th scope="col">Tereas</th>
-              <th scope="col">Packs</th>
-              <th scope="col">Cost</th>
+              <th scope="col">${t("proj_col_period")}</th>
+              <th scope="col">${t("proj_col_tereas")}</th>
+              <th scope="col">${t("proj_col_packs")}</th>
+              <th scope="col">${t("proj_col_cost")}</th>
             </tr>
           </thead>
           <tbody>
-            ${projRow("Next 30 days", proj.proj30d)}
-            ${projRow("Next year", proj.proj1y)}
-            ${projRow("Next 5 years", proj.proj5y)}
-            ${projRow("Next 10 years", proj.proj10y)}
-            ${projRow("Next 20 years", proj.proj20y)}
+            ${projRow(t("proj_30d"), proj.proj30d)}
+            ${projRow(t("proj_1y"), proj.proj1y)}
+            ${projRow(t("proj_5y"), proj.proj5y)}
+            ${projRow(t("proj_10y"), proj.proj10y)}
+            ${projRow(t("proj_20y"), proj.proj20y)}
           </tbody>
         </table>
       </div>
@@ -782,7 +801,7 @@ function renderProjections(proj, settings) {
  */
 function renderBarChart(data, range) {
   if (data.length === 0) {
-    return `<p class="empty-state">No data to chart.</p>`;
+    return `<p class="empty-state">${t("stats_chart_empty")}</p>`;
   }
 
   const W = 600;
@@ -829,11 +848,15 @@ function renderBarChart(data, range) {
       : "var(--color-primary)";
     const opacity = d.isMissing ? "0.3" : "1";
 
+    const barAriaLabel = d.isMissing
+      ? t("stats_chart_bar_missing", { label: d.label })
+      : t("stats_chart_bar_value", { label: d.label, value: d.value });
+
     barsHtml += `
       <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}"
         width="${barW.toFixed(1)}" height="${barH.toFixed(1)}"
         fill="${fill}" opacity="${opacity}" rx="2"
-        aria-label="${d.label}: ${d.value !== null ? d.value : "no entry"}" />
+        aria-label="${escHtml(barAriaLabel)}" />
     `;
 
     // Labels — skip some for 30d
@@ -854,12 +877,12 @@ function renderBarChart(data, range) {
   // Legend
   const legendHtml = `
     <text x="${paddingLeft}" y="${H - 4}" font-size="9" fill="var(--color-text-muted)">
-      Faded = no entry recorded
+      ${t("stats_chart_faded")}
     </text>
   `;
 
   return `
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of tereas"
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("stats_chart_aria")}"
       class="bar-chart" style="width:100%;height:auto;overflow:visible">
       ${gridHtml}
       ${barsHtml}
@@ -888,35 +911,35 @@ function renderJournal() {
     <div class="journal-wrap">
 
       <section class="card journal-card">
-        <h2 class="section-title">Daily Journal</h2>
-        <p class="settings-note">Write a note for any day. Saving an empty entry removes it.</p>
+        <h2 class="section-title">${t("journal_title")}</h2>
+        <p class="settings-note">${t("journal_note")}</p>
 
         <div class="form-group">
-          <label for="journal-date" class="form-label">Date</label>
+          <label for="journal-date" class="form-label">${t("journal_date_label")}</label>
           <input type="date" id="journal-date" class="form-input"
             value="${today}" max="${today}" />
         </div>
 
         <div class="form-group">
-          <label for="journal-text" class="form-label">Entry</label>
+          <label for="journal-text" class="form-label">${t("journal_text_label")}</label>
           <textarea id="journal-text" class="form-input journal-textarea"
-            rows="4" placeholder="How has your quitting journey been?">${escHtml(journal[today] || "")}</textarea>
+            rows="4" placeholder="${t("journal_placeholder")}">${escHtml(journal[today] || "")}</textarea>
         </div>
 
-        <button class="btn btn-primary" id="journal-save-btn">Save entry</button>
+        <button class="btn btn-primary" id="journal-save-btn">${t("journal_save")}</button>
         <div id="journal-error" class="form-error hidden" role="alert"></div>
       </section>
 
       <section class="card journal-card">
-        <h2 class="section-title">Past entries</h2>
+        <h2 class="section-title">${t("journal_past_title")}</h2>
         ${sortedKeys.length === 0
-          ? `<p class="empty-state">No journal entries yet.</p>`
+          ? `<p class="empty-state">${t("journal_empty")}</p>`
           : `<ul class="journal-list">
               ${sortedKeys.map(k => `
                 <li class="journal-item">
                   <div class="journal-item-header">
                     <span class="journal-item-date">${formatDate(k)}</span>
-                    <button class="btn btn-sm btn-danger journal-delete-btn" data-date="${k}" aria-label="Delete entry for ${formatDate(k)}">Delete</button>
+                    <button class="btn btn-sm btn-danger journal-delete-btn" data-date="${k}" aria-label="${t("history_delete")} ${formatDate(k)}">${t("history_delete")}</button>
                   </div>
                   <p class="journal-item-text">${escHtml(journal[k])}</p>
                 </li>`).join("")}
@@ -924,22 +947,22 @@ function renderJournal() {
       </section>
 
       <section class="card journal-card">
-        <h2 class="section-title">Triggers</h2>
-        <p class="settings-note">Things that make you want to smoke a terea.</p>
+        <h2 class="section-title">${t("triggers_title")}</h2>
+        <p class="settings-note">${t("triggers_note")}</p>
 
         <div class="trigger-add-row">
-          <input type="text" id="trigger-input" class="form-input" placeholder="e.g. After coffee" maxlength="120" />
-          <button class="btn btn-primary" id="trigger-add-btn">Add</button>
+          <input type="text" id="trigger-input" class="form-input" placeholder="${t("triggers_placeholder")}" maxlength="120" />
+          <button class="btn btn-primary" id="trigger-add-btn">${t("triggers_add")}</button>
         </div>
         <div id="trigger-error" class="form-error hidden" role="alert"></div>
 
         ${triggers.length === 0
-          ? `<p class="empty-state" style="margin-top:var(--space-md)">No triggers added yet.</p>`
+          ? `<p class="empty-state" style="margin-top:var(--space-md)">${t("triggers_empty")}</p>`
           : `<ul class="trigger-list">
-              ${triggers.map((t, i) => `
+              ${triggers.map((trig, i) => `
                 <li class="trigger-item">
-                  <span class="trigger-text">${escHtml(t)}</span>
-                  <button class="btn btn-sm btn-danger trigger-delete-btn" data-index="${i}" aria-label="Delete trigger">✕</button>
+                  <span class="trigger-text">${escHtml(trig)}</span>
+                  <button class="btn btn-sm btn-danger trigger-delete-btn" data-index="${i}" aria-label="${t("triggers_delete_aria")}">✕</button>
                 </li>`).join("")}
             </ul>`}
       </section>
@@ -961,7 +984,7 @@ function renderJournal() {
     try {
       await saveJournalEntry(dateInput.value, textArea.value);
       appData = await loadData();
-      showToast("Entry saved.", "success");
+      showToast(t("journal_saved"), "success");
       renderJournal();
     } catch (err) {
       errEl.textContent = err.message;
@@ -972,14 +995,14 @@ function renderJournal() {
   // Delete journal entry
   container.querySelectorAll(".journal-delete-btn").forEach(btn => {
     btn.addEventListener("click", async () => {
-      if (!confirm(`Delete journal entry for ${formatDate(btn.dataset.date)}?`)) return;
+      if (!confirm(t("journal_delete_confirm", { date: formatDate(btn.dataset.date) }))) return;
       try {
         await deleteJournalEntry(btn.dataset.date);
         appData = await loadData();
-        showToast("Entry deleted.", "info");
+        showToast(t("journal_deleted"), "info");
         renderJournal();
       } catch (err) {
-        showToast("Error: " + err.message, "error");
+        showToast(t("error_prefix", { message: err.message }), "error");
       }
     });
   });
@@ -1011,7 +1034,7 @@ function renderJournal() {
         appData = await loadData();
         renderJournal();
       } catch (err) {
-        showToast("Error: " + err.message, "error");
+        showToast(t("error_prefix", { message: err.message }), "error");
       }
     });
   });
@@ -1020,8 +1043,8 @@ function renderJournal() {
 // ── Settings ──────────────────────────────────────────────────────────────────
 
 /**
- * Renders the settings panel (pack price/size, export/import, demo data) into
- * #settings-content and wires up all form submission and file-input handlers.
+ * Renders the settings panel (pack price/size, appearance, language,
+ * export/import, demo data) into #settings-content and wires up all handlers.
  */
 function renderSettings() {
   const container = document.getElementById("settings-content");
@@ -1029,65 +1052,82 @@ function renderSettings() {
 
   const s = appData.settings;
   const priceEuros = (s.packPriceCents / 100).toFixed(2);
+  const currentLang = getLanguage();
 
   container.innerHTML = `
     <div class="settings-wrap">
       <section class="card settings-card">
-        <h2 class="section-title">Pack Settings</h2>
-        <p class="settings-note">New prices apply only to future saves. Editing an old day keeps its original price.</p>
+        <h2 class="section-title">${t("settings_pack_title")}</h2>
+        <p class="settings-note">${t("settings_pack_note")}</p>
 
         <div class="form-group">
-          <label for="pack-price" class="form-label">Pack price (€)</label>
+          <label for="pack-price" class="form-label">${t("settings_price_label")}</label>
           <input type="number" id="pack-price" class="form-input"
             min="0.01" step="0.01" value="${priceEuros}"
             aria-describedby="pack-price-hint" />
-          <span id="pack-price-hint" class="form-hint">Price per pack in euros</span>
+          <span id="pack-price-hint" class="form-hint">${t("settings_price_hint")}</span>
         </div>
 
         <div class="form-group">
-          <label for="pack-size" class="form-label">Cigarettes per pack</label>
+          <label for="pack-size" class="form-label">${t("settings_size_label")}</label>
           <input type="number" id="pack-size" class="form-input"
             min="1" max="100" step="1" value="${s.packSize}"
             aria-describedby="pack-size-hint" />
-          <span id="pack-size-hint" class="form-hint">Usually 20</span>
+          <span id="pack-size-hint" class="form-hint">${t("settings_size_hint")}</span>
         </div>
 
-        <button class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+        <button class="btn btn-primary" id="save-settings-btn">${t("settings_save")}</button>
         <div id="settings-error" class="form-error hidden" role="alert"></div>
         <div id="settings-success" class="form-success hidden" role="status"></div>
       </section>
 
       <section class="card settings-card">
-        <h2 class="section-title">Appearance</h2>
-        <p class="settings-note">Choose the app colour theme.</p>
-        <div class="theme-picker" role="radiogroup" aria-label="Colour theme">
+        <h2 class="section-title">${t("settings_appearance_title")}</h2>
+        <p class="settings-note">${t("settings_appearance_note")}</p>
+        <div class="theme-picker" role="radiogroup" aria-label="${t("settings_appearance_title")}">
           <label class="theme-option ${(s.theme || "pink") === "pink" ? "active" : ""}">
             <input type="radio" name="theme" value="pink" class="sr-only" ${(s.theme || "pink") === "pink" ? "checked" : ""} />
             <span class="theme-swatch theme-swatch-pink"></span>
-            <span class="theme-label">Pink</span>
+            <span class="theme-label">${t("settings_theme_pink")}</span>
           </label>
           <label class="theme-option ${(s.theme || "pink") === "green" ? "active" : ""}">
             <input type="radio" name="theme" value="green" class="sr-only" ${(s.theme || "pink") === "green" ? "checked" : ""} />
             <span class="theme-swatch theme-swatch-green"></span>
-            <span class="theme-label">Green</span>
+            <span class="theme-label">${t("settings_theme_green")}</span>
           </label>
         </div>
       </section>
 
       <section class="card settings-card">
-        <h2 class="section-title">Data</h2>
+        <h2 class="section-title">${t("settings_language_title")}</h2>
+        <div class="theme-picker" role="radiogroup" aria-label="${t("settings_language_title")}">
+          <label class="theme-option ${currentLang === "en" ? "active" : ""}">
+            <input type="radio" name="language" value="en" class="sr-only" ${currentLang === "en" ? "checked" : ""} />
+            <span class="theme-swatch lang-swatch">🇬🇧</span>
+            <span class="theme-label">${t("settings_language_en")}</span>
+          </label>
+          <label class="theme-option ${currentLang === "es" ? "active" : ""}">
+            <input type="radio" name="language" value="es" class="sr-only" ${currentLang === "es" ? "checked" : ""} />
+            <span class="theme-swatch lang-swatch">🇪🇸</span>
+            <span class="theme-label">${t("settings_language_es")}</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card settings-card">
+        <h2 class="section-title">${t("settings_data_title")}</h2>
 
         <div class="data-actions">
-          <button class="btn btn-secondary" id="export-btn">Export to JSON</button>
-          <label class="btn btn-secondary" for="import-file" style="cursor:pointer;">Import from JSON</label>
-          <input type="file" id="import-file" accept=".json,application/json" class="sr-only" aria-label="Import JSON file" />
+          <button class="btn btn-secondary" id="export-btn">${t("settings_export")}</button>
+          <label class="btn btn-secondary" for="import-file" style="cursor:pointer;">${t("settings_import")}</label>
+          <input type="file" id="import-file" accept=".json,application/json" class="sr-only" aria-label="${t("settings_import")}" />
         </div>
         <div id="import-status" class="form-hint" role="status"></div>
 
         <hr class="settings-divider" />
-        <h3 class="settings-sub-title">Demo</h3>
-        <p class="settings-note">Loads 90 days of sample data so you can preview all stats. Only works when no data has been saved yet.</p>
-        <button class="btn btn-ghost" id="demo-btn">Load demo data</button>
+        <h3 class="settings-sub-title">${t("settings_demo_title")}</h3>
+        <p class="settings-note">${t("settings_demo_note")}</p>
+        <button class="btn btn-ghost" id="demo-btn">${t("settings_demo_btn")}</button>
       </section>
     </div>
   `;
@@ -1101,8 +1141,22 @@ function renderSettings() {
       applyTheme(radio.value);
       // Update active class on labels without full re-render
       container.querySelectorAll(".theme-option").forEach(opt => {
-        opt.classList.toggle("active", opt.querySelector("input").value === radio.value);
+        const inp = opt.querySelector("input[name='theme']");
+        if (inp) opt.classList.toggle("active", inp.value === radio.value);
       });
+    });
+  });
+
+  // Language picker — rebuild shell and re-render on change
+  container.querySelectorAll("input[name='language']").forEach(radio => {
+    radio.addEventListener("change", async () => {
+      if (!radio.checked) return;
+      await saveLanguage(radio.value);
+      appData = await loadData();
+      setLanguage(radio.value);
+      buildShell();
+      renderAll();
+      switchTab("settings");
     });
   });
 
@@ -1119,12 +1173,12 @@ function renderSettings() {
     const sizeVal = parseInt(sizeInput.value, 10);
 
     if (isNaN(priceVal) || priceVal <= 0) {
-      errEl.textContent = "Please enter a valid pack price greater than 0.";
+      errEl.textContent = t("settings_error_price");
       errEl.classList.remove("hidden");
       return;
     }
     if (isNaN(sizeVal) || sizeVal < 1 || sizeVal > 100) {
-      errEl.textContent = "Pack size must be between 1 and 100.";
+      errEl.textContent = t("settings_error_size");
       errEl.classList.remove("hidden");
       return;
     }
@@ -1135,11 +1189,11 @@ function renderSettings() {
         packSize: sizeVal,
       });
       appData = await loadData();
-      successEl.textContent = "Settings saved.";
+      successEl.textContent = t("settings_saved");
       successEl.classList.remove("hidden");
       renderAll();
     } catch (err) {
-      errEl.textContent = "Error: " + err.message;
+      errEl.textContent = t("error_prefix", { message: err.message });
       errEl.classList.remove("hidden");
     }
   });
@@ -1148,11 +1202,11 @@ function renderSettings() {
   document.getElementById("export-btn").addEventListener("click", async () => {
     try {
       await exportToJSON();
-      showToast("Export downloaded.", "success");
+      showToast(t("settings_export_ok"), "success");
       // Hide reminder
       document.getElementById("export-reminder")?.classList.add("hidden");
     } catch (err) {
-      showToast("Export failed: " + err.message, "error");
+      showToast(t("settings_export_fail", { error: err.message }), "error");
     }
   });
 
@@ -1166,12 +1220,19 @@ function renderSettings() {
     try {
       const result = await importFromJSON(file, conflictResolverUI);
       appData = await loadData();
-      statusEl.textContent = `Import complete: ${result.added} added, ${result.merged} replaced, ${result.skipped} skipped.`;
+      statusEl.textContent = t("settings_import_ok", {
+        added: result.added,
+        merged: result.merged,
+        skipped: result.skipped,
+      });
       renderAll();
-      showToast(`Import complete: ${result.added + result.merged} days imported.`, "success");
+      showToast(
+        t("settings_import_toast", { count: result.added + result.merged }),
+        "success"
+      );
     } catch (err) {
-      statusEl.textContent = "Import failed: " + err.message;
-      showToast("Import failed: " + err.message, "error");
+      statusEl.textContent = t("settings_import_fail", { error: err.message });
+      showToast(t("settings_import_fail", { error: err.message }), "error");
     }
     // Reset input
     e.target.value = "";
@@ -1180,26 +1241,27 @@ function renderSettings() {
   // Demo data
   document.getElementById("demo-btn").addEventListener("click", async () => {
     if (Object.keys(appData.days).length > 0) {
-      showToast("Demo data only loads when no data has been saved yet.", "error");
+      showToast(t("settings_demo_exists"), "error");
       return;
     }
     try {
       await seedDemoData();
       appData = await loadData();
       renderAll();
-      showToast("Demo data loaded.", "success");
+      showToast(t("settings_demo_ok"), "success");
     } catch (err) {
-      showToast("Failed to load demo data: " + err.message, "error");
+      showToast(t("settings_demo_fail", { error: err.message }), "error");
     }
   });
 }
 
 /** Conflict resolver for import — uses confirm dialog */
 async function conflictResolverUI(dateStr, existing, incoming) {
-  const msg = `Conflict for ${formatDate(dateStr)}:\n` +
-    `  Existing: ${existing.count} tereas\n` +
-    `  Incoming: ${incoming.count} tereas\n\n` +
-    `Click OK to keep incoming, Cancel to keep existing.`;
+  const msg = t("import_conflict", {
+    date: formatDate(dateStr),
+    existing: existing.count,
+    incoming: incoming.count,
+  });
   return confirm(msg) ? "replace" : "keep";
 }
 
@@ -1225,12 +1287,14 @@ function setupStorageSync() {
 /**
  * Formats a "YYYY-MM-DD" string as a human-readable locale date
  * including weekday, day, month, and year (e.g. "Mon, 1 Jan 2024").
+ * Uses the current language to pick the right locale.
  * @param {string} str
  * @returns {string}
  */
 function formatDate(str) {
   const d = parseDateStr(str);
-  return d.toLocaleDateString(undefined, {
+  const locale = getLanguage() === "es" ? "es-ES" : "en-GB";
+  return d.toLocaleDateString(locale, {
     weekday: "short",
     year: "numeric",
     month: "short",

@@ -90,6 +90,7 @@ export async function loadData() {
   if (!parsed.journal || typeof parsed.journal !== "object" || Array.isArray(parsed.journal)) parsed.journal = {};
   if (!Array.isArray(parsed.triggers)) parsed.triggers = [];
   if (!parsed.settings.theme) parsed.settings.theme = "pink";
+  if (!parsed.settings.language) parsed.settings.language = "en";
   return parsed;
 }
 
@@ -308,6 +309,17 @@ export async function seedDemoData() {
 export async function saveTheme(theme) {
   const data = await loadData();
   data.settings.theme = theme;
+  await writeData(data);
+}
+
+/**
+ * Persists the chosen language ("en" | "es") into settings.
+ * @param {string} lang
+ * @returns {Promise<void>}
+ */
+export async function saveLanguage(lang) {
+  const data = await loadData();
+  data.settings.language = lang;
   await writeData(data);
 }
 

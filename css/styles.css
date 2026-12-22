@@ -1019,6 +1019,15 @@ body {
 .theme-swatch-pink  { background: #e91e8c; }
 .theme-swatch-green { background: #2e7d32; }
 
+.lang-swatch {
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+}
+
 .theme-label {
   font-size: 0.82rem;
   font-weight: 500;
