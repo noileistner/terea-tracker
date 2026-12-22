@@ -67,6 +67,7 @@ const strings = {
     stats_this_week: "This Week",
     stats_this_month: "This Month",
     stats_this_year: "This Year",
+    stats_period_sub: "tereas",
     stats_tereas_sub: "tereas",
     stats_days_logged_sub: "{{count}} days logged",
 
@@ -192,7 +193,7 @@ const strings = {
     entry_title: "¿Cuántas hoy?",
     entry_date_label: "Fecha",
     entry_date_hint: "No se permiten fechas futuras",
-    entry_count_aria: "Número de teras fumadas",
+    entry_count_aria: "Número de tereas fumadas",
     entry_dec_aria: "Disminuir cantidad",
     entry_inc_aria: "Aumentar cantidad",
     entry_existing_note: "Ya guardado: <strong>{{count}}</strong> para esta fecha. Guardar lo reemplazará.",
@@ -205,7 +206,7 @@ const strings = {
     // Streak
     streak_days_one: "1 día",
     streak_days_other: "{{count}} días",
-    streak_label: "sin teras",
+    streak_label: "sin tereas",
 
     // History
     history_missing_one: "1 día sin registro",
@@ -215,7 +216,7 @@ const strings = {
     history_log_this_day: "Registrar este día",
     history_empty: "Sin entradas. Registra tu primer día arriba.",
     history_terea_one: "{{count}} tera",
-    history_terea_other: "{{count}} teras",
+    history_terea_other: "{{count}} tereas",
     history_edit: "Editar",
     history_delete: "Eliminar",
     history_delete_confirm: "¿Eliminar entrada del {{date}}?",
@@ -223,7 +224,7 @@ const strings = {
 
     // Analytics — all-time
     stats_alltime_title: "Totales",
-    stats_total_tereas: "Total de teras",
+    stats_total_tereas: "Total de tereas",
     stats_total_spent: "Total gastado",
     stats_days_logged: "Días registrados",
     stats_days_missing: "Días sin registro",
@@ -236,7 +237,8 @@ const strings = {
     stats_this_week: "Esta semana",
     stats_this_month: "Este mes",
     stats_this_year: "Este año",
-    stats_tereas_sub: "teras",
+    stats_tereas_sub: "tereas",
+    stats_period_sub: "tereas",
     stats_days_logged_sub: "{{count}} días registrados",
 
     // Analytics — comparison
@@ -258,7 +260,7 @@ const strings = {
     stats_chart_12mo: "12 meses",
     stats_chart_faded: "Atenuado = sin registro",
     stats_chart_empty: "Sin datos para mostrar.",
-    stats_chart_aria: "Gráfico de barras de teras",
+    stats_chart_aria: "Gráfico de barras de tereas",
     stats_chart_bar_missing: "{{label}}: sin registro",
     stats_chart_bar_value: "{{label}}: {{value}}",
 
@@ -269,11 +271,11 @@ const strings = {
     proj_need_more_one: "Necesitas 1 día más registrado en los últimos 30 días. Actualmente {{logged}} de 7 requeridos.",
     proj_need_more_other: "Necesitas {{count}} días más registrados en los últimos 30 días. Actualmente {{logged}} de 7 requeridos.",
     proj_no_data: "Aún no hay datos.",
-    proj_basis_30d: "media de {{avg}} teras/día en los últimos 30 días",
-    proj_basis_alltime: "media de {{avg}} teras/día en todos los días registrados",
+    proj_basis_30d: "media de {{avg}} tereas/día en los últimos 30 días",
+    proj_basis_alltime: "media de {{avg}} tereas/día en todos los días registrados",
     proj_estimate_note: "Estimaciones basadas en {{basis}}. Son solo estimaciones.",
     proj_col_period: "Período",
-    proj_col_tereas: "Teras",
+    proj_col_tereas: "Tereas",
     proj_col_packs: "Paquetes",
     proj_col_cost: "Coste",
     proj_30d: "Próximos 30 días",
@@ -335,7 +337,7 @@ const strings = {
     settings_demo_fail: "Error al cargar datos de ejemplo: {{error}}",
 
     // Import conflict dialog
-    import_conflict: "Conflicto para {{date}}:\n  Existente: {{existing}} teras\n  Entrante: {{incoming}} teras\n\nAcepta para conservar el entrante, Cancela para conservar el existente.",
+    import_conflict: "Conflicto para {{date}}:\n  Existente: {{existing}} tereas\n  Entrante: {{incoming}} tereas\n\nAcepta para conservar el entrante, Cancela para conservar el existente.",
 
     // Global error
     error_title: "Error de datos",

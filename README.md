@@ -101,7 +101,7 @@ icons/
 
 ## Done checklist (from spec)
 
-- [x] 20 cigarettes at the default price shows 5.00 EUR
+- [x] 20 tereas at the default price shows 5.00 EUR
 - [x] Data is still there after closing and reopening the app
 - [x] Totals are correct around midnight and when the clocks change
 - [x] Export followed by import restores the same data
