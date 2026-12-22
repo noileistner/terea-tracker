@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TereaTracker — Icon Generator</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; background: #fff0f5; }
+    h1 { color: #e91e8c; margin-bottom: 1rem; }
+    .canvas-wrap { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: 1rem; }
+    canvas { border: 1px solid #f48fb1; border-radius: 8px; }
+    button { background: #e91e8c; color: #fff; border: none; padding: 0.5rem 1.2rem;
+             border-radius: 6px; cursor: pointer; font-size: 0.95rem; margin-top: 0.5rem; }
+    button:hover { background: #c2185b; }
+    .icon-group { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    p { color: #555; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>TereaTracker Icon Generator</h1>
+  <p>Click each button to download the icon. Place them in the <code>icons/</code> folder.</p>
+
+  <div class="canvas-wrap">
+    <div class="icon-group">
+      <canvas id="c192" width="192" height="192"></canvas>
+      <button onclick="download('c192','icon-192.png')">Download icon-192.png</button>
+    </div>
+    <div class="icon-group">
+      <canvas id="c512" width="512" height="512"></canvas>
+      <button onclick="download('c512','icon-512.png')">Download icon-512.png</button>
+    </div>
+    <div class="icon-group">
+      <canvas id="c512m" width="512" height="512"></canvas>
+      <button onclick="download('c512m','icon-512-maskable.png')">Download icon-512-maskable.png</button>
+    </div>
+  </div>
+
+  <script>
+    function drawIcon(canvas, { maskable = false } = {}) {
+      const ctx = canvas.getContext("2d");
+      const S = canvas.width;
+      const pad = maskable ? S * 0.1 : 0; // safe zone padding for maskable
+
+      // Background
+      const bg = ctx.createLinearGradient(0, 0, S, S);
+      bg.addColorStop(0, "#fce4ec");
+      bg.addColorStop(1, "#f8bbd0");
+      ctx.fillStyle = bg;
+      if (maskable) {
+        ctx.fillRect(0, 0, S, S);
+      } else {
+        const r = S * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(S - r, 0);
+        ctx.quadraticCurveTo(S, 0, S, r);
+        ctx.lineTo(S, S - r);
+        ctx.quadraticCurveTo(S, S, S - r, S);
+        ctx.lineTo(r, S);
+        ctx.quadraticCurveTo(0, S, 0, S - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Pink circle
+      const cx = S / 2;
+      const cy = S / 2;
+      const radius = (S / 2 - pad) * 0.6;
+      const grad = ctx.createRadialGradient(cx - radius * 0.2, cy - radius * 0.2, 0, cx, cy, radius);
+      grad.addColorStop(0, "#f06292");
+      grad.addColorStop(1, "#c2185b");
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Letter T
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const fontSize = radius * 1.1;
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText("T", cx, cy + fontSize * 0.05);
+    }
+
+    // Draw all
+    drawIcon(document.getElementById("c192"));
+    drawIcon(document.getElementById("c512"));
+    drawIcon(document.getElementById("c512m"), { maskable: true });
+
+    function download(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = filename;
+      a.click();
+    }
+  </script>
+</body>
+</html>
