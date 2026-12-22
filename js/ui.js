@@ -683,7 +683,7 @@ function renderPeriodCard(label, stats) {
     <div class="period-card">
       <span class="period-label">${label}</span>
       <span class="period-value">${stats.count}</span>
-      <span class="period-sub">${t("stats_tereas_sub")}</span>
+      <span class="period-sub">${t("stats_period_sub")}</span>
       <span class="period-money">${formatMoney(stats.moneyEuros)}</span>
       <span class="period-logged">${t("stats_days_logged_sub", { count: stats.loggedDays })}</span>
     </div>
