@@ -36,8 +36,6 @@ npx serve .
 
 Then open http://localhost:3000.
 
-Run the tests with `node --test`.
-
 ## Data
 
 Stored in `localStorage` under the key `terea-tracker`. Format:
