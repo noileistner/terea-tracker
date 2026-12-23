@@ -1,56 +1,42 @@
 # TereaTracker
 
-A PWA for tracking how many tereas you smoke per day. No accounts, no backend — all data stays on your device.
+Track how many Tereas (heated tobacco sticks) you smoke each day and what
+they cost you. Works offline, needs no account, and keeps all data on your device.
+
+**[Open the app](https://noileistner.github.io/terea-tracker/)**
+
+![TereaTracker main screen part 1](docs/TereaTracker-ss1.png)
+![TereaTracker main screen part 2](docs/TereaTracker-ss2.png)
 
 ## Features
 
-- **Daily logging** — log your count with + / − buttons; defaults to today (or yesterday before 05:00)
-- **History** — view, edit, or delete any past entry; missing days are flagged as unknown
-- **Statistics** — all-time totals, weekly / monthly / yearly breakdowns, 7-day comparison, bar chart (7d / 30d / 12mo)
-- **Projections** — estimated tereas, packs, and cost for the next 30 days, 1, 5, 10, and 20 years; based on last-30-days or all-time average
-- **Zero-terea streak** — tracks consecutive days with no tereas logged
-- **Journal** — a free-text daily journal and a list of personal smoking triggers
-- **Settings** — pack price and size (money is calculated from these); price changes only affect future entries
-- **Themes** — pink or green colour palette
-- **Language** — English and Spanish
-- **Export / Import** — back up and restore data as JSON; conflict resolution on import
-- **PWA** — installable from Chrome and Edge, works fully offline, shows an "Update available" prompt when a new version is deployed
-
-## Running locally
-
-No build step or dependencies required.
-
-```bash
-# Serve with any static server, e.g.:
-npx serve .
-# Then open http://localhost:3000
-```
-
-A local server is needed (rather than opening `index.html` directly) so the service worker registers correctly.
+- **Daily log**: enter one number per day, and edit or fill in past days
+- **Statistics**: totals, money spent, comparisons and charts by week, month and year
+- **Projections**: estimated tereas, packs and cost for the next 30 days and up to 20 years
+- **Zero-terea streak**: consecutive days logged as 0
+- **Journal**: daily notes and a list of your smoking triggers
+- **Backup**: export and import your data as JSON
+- **Customisable**: pack price and size, two colour themes, English and Spanish
 
 ## Installing as an app
 
-1. Open the app in Chrome or Edge
-2. Click the install icon in the address bar (or the browser menu → "Install TereaTracker")
+1. Open the app in a browser: https://noileistner.github.io/terea-tracker/
+2. Click the install icon in the address bar
 3. The app opens in its own window and works offline from that point on
 
-## Deploying to GitHub Pages
+## Running locally
 
-The app is configured for hosting under a sub-path (`/terea-tracker/`). All asset paths are relative, so no build changes are needed.
-
-1. Push the repo to GitHub
-2. Go to **Settings → Pages** and set the source to the `main` branch, root folder
-3. The app will be live at `https://<your-username>.github.io/terea-tracker/`
-
-## Generating icons
-
-Open `generate-icons.html` in a browser to download fresh 192×192, 512×512, and maskable 512×512 PNGs. Place them in the `icons/` folder.
-
-Alternatively, run the Node.js script:
+Requires [Node.js](https://nodejs.org).
 
 ```bash
-node generate-icons.js
+git clone https://github.com/noileistner/terea-tracker.git
+cd terea-tracker
+npx serve .
 ```
+
+Then open http://localhost:3000.
+
+Run the tests with `node --test`.
 
 ## Data
 
@@ -99,12 +85,6 @@ icons/
   icon-512-maskable.png
 ```
 
-## Done checklist (from spec)
+## Built with
 
-- [x] 20 tereas at the default price shows 5.00 EUR
-- [x] Data is still there after closing and reopening the app
-- [x] Totals are correct around midnight and when the clocks change
-- [x] Export followed by import restores the same data
-- [x] The app installs and works offline
-- [x] There are no errors in the browser console
-- [x] README explains how to run, install, and deploy the app
+Plain HTML, CSS and JavaScript, with no frameworks or dependencies.
