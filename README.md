@@ -26,13 +26,15 @@ they cost you. Works offline, needs no account, and keeps all data on your devic
 
 ## Running locally
 
-Requires [Node.js](https://nodejs.org).
+No build step or dependencies. The app has to be served over HTTP, because opening `index.html` directly from disk breaks the ES modules and the service worker. Any static file server works. Python 3 is preinstalled on macOS:
 
 ```bash
 git clone https://github.com/noileistner/terea-tracker.git
 cd terea-tracker
-npx serve .
+python3 -m http.server 3000
 ```
+
+If you have [Node.js](https://nodejs.org), `npx serve .` works too.
 
 Then open http://localhost:3000.
 
